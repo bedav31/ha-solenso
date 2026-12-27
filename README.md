@@ -148,6 +148,42 @@ content: >
 
 La nuit, la déconnexion d'un micro-onduleur est ignorée. La carte reconnaît les micro-onduleurs et l'état global à leur identifiant d'entité par défaut : si vous renommez ces identifiants, adaptez le modèle.
 
+
+
+## Carte « Micro-onduleurs – couleurs »
+
+Une seconde version de la carte Solenso est également fournie. Elle fonctionne indépendamment de la carte d'origine et permet de visualiser la production de chaque micro-onduleur avec une couleur correspondant à sa puissance instantanée.
+
+Comme la carte d'origine, elle est automatiquement ajoutée aux ressources Lovelace par l'intégration : aucune ressource supplémentaire à installer manuellement.
+
+Dans un tableau de bord : **Ajouter une carte** → **Manuel**, puis coller :
+
+```yaml
+type: custom:solenso-card-colors
+device_id: …          # identifiant de la centrale
+peak_power: 1000      # puissance maximale par micro-onduleur (W)
+show_panels: true     # un élément par micro-onduleur
+show_values: true     # puissance affichée en watts
+columns: 12           # nombre de colonnes
+```
+
+### Code couleur
+
+La couleur de chaque micro-onduleur dépend de sa puissance instantanée, rapportée à une puissance maximale de 1 000 W.
+
+| Puissance | Couleur |
+|---|---|
+| 0 W | Bleu foncé |
+| 1 à 199 W | Rouge |
+| 200 à 399 W | Orange |
+| 400 à 599 W | Jaune |
+| 600 à 799 W | Vert clair |
+| 800 à 1 000 W | Vert |
+
+Chaque élément représente un micro-onduleur et affiche sa puissance individuelle. Les couleurs permettent de repérer rapidement les différences de production entre les appareils.
+
+Cette carte est une variante personnalisée : elle ne remplace pas la carte « Panneau solaire », qui reste disponible avec son fonctionnement et ses options d'origine.
+
 ## Tableau Énergie
 
 Dans Paramètres → Tableaux de bord → Énergie → **Production solaire**, choisir la statistique **« <centrale> Production »** (identifiant `solenso:production_<n° de centrale>`), et la **Puissance** de la centrale pour la puissance instantanée.
