@@ -184,6 +184,24 @@ Chaque élément représente un micro-onduleur et affiche sa puissance individue
 
 Cette carte est une variante personnalisée : elle ne remplace pas la carte « Panneau solaire », qui reste disponible avec son fonctionnement et ses options d'origine.
 
+## Carte « Production par panneau »
+
+Une troisième carte est fournie avec l'intégration : une cellule par panneau PV, éclairée selon sa propre production. Elle lit les capteurs **Puissance panneau N** de chaque micro-onduleur (ou la puissance du micro-onduleur s'il n'a qu'une entrée PV). Elle n'a besoin ni de l'attribut `panels`, ni d'aucune ressource à installer à la main.
+
+Dans un tableau de bord : **Ajouter une carte** → chercher **Solenso panneaux**, ou en YAML :
+
+```yaml
+type: custom:solenso-panels-card
+device_id: …          # la centrale (choisie dans l'éditeur visuel)
+columns: 8            # facultatif : nombre de colonnes de la grille
+peak_power: 350       # puissance crête d'un panneau, pour l'éclairage
+show_values: true     # watts affichés sur chaque panneau
+```
+
+Chaque cellule affiche la puissance du panneau et prend une couleur selon sa production, sur la même échelle que la carte « couleurs » mais rapportée à `peak_power`. Un panneau sans donnée s'affiche « indisponible ». Un clic sur une cellule ouvre l'historique du panneau ; un clic sur la puissance ou sur un chiffre de la plaque ouvre l'historique correspondant.
+
+Les panneaux sont rangés en grille, dans l'ordre des micro-onduleurs puis de leurs entrées PV : le plan du toit, lui, n'est pas repris par cette carte.
+
 ## Tableau Énergie
 
 Dans Paramètres → Tableaux de bord → Énergie → **Production solaire**, choisir la statistique **« <centrale> Production »** (identifiant `solenso:production_<n° de centrale>`), et la **Puissance** de la centrale pour la puissance instantanée.
