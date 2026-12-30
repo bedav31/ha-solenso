@@ -1,5 +1,10 @@
 # Journal des versions
 
+## Non publié
+
+- **Carte « Solenso panneaux » : les panneaux suivent le plan du toit.** La carte rangeait les panneaux en grille, dans l'ordre de la liste des micro-onduleurs ; elle lit désormais la position de chaque entrée PV (attribut `panels`), toitures sur un même plan, forme en L comprise.
+- **Position de chaque entrée PV** : l'intégration ne gardait que la position du port 1 de chaque micro-onduleur ; chaque entrée a maintenant la sienne (`layout_row`, `layout_column`, `layout_array`).
+
 ## 0.7.0 — 2026-10-27
 
 - **Consommation de la maison** : avec un compteur d'achat/vente installé (page « Contrôle du reflux » du cloud Solenso), la centrale expose désormais la puissance consommée, la puissance réseau, et les énergies achetée et vendue au réseau (jour, mois, année, total). Sans compteur, aucun capteur n'est créé ; un compteur ajouté plus tard est détecté et l'intégration se recharge seule pour créer ses capteurs. Ces valeurs arrivent avec les données temps réel déjà récupérées : aucune requête supplémentaire.

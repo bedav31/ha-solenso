@@ -186,7 +186,7 @@ Cette carte est une variante personnalisée : elle ne remplace pas la carte « P
 
 ## Carte « Production par panneau »
 
-Une troisième carte est fournie avec l'intégration : une cellule par panneau PV, éclairée selon sa propre production. Elle lit les capteurs **Puissance panneau N** de chaque micro-onduleur (ou la puissance du micro-onduleur s'il n'a qu'une entrée PV). Elle n'a besoin ni de l'attribut `panels`, ni d'aucune ressource à installer à la main.
+Une troisième carte est fournie avec l'intégration : une cellule par panneau PV, éclairée selon sa propre production. Elle lit les capteurs **Puissance panneau N** de chaque micro-onduleur (ou la puissance du micro-onduleur s'il n'a qu'une entrée PV), et la position de chaque entrée sur le plan « Agencement » (attributs `layout_row` et `layout_column`). Elle n'a besoin d'aucune ressource à installer à la main.
 
 Dans un tableau de bord : **Ajouter une carte** → chercher **Solenso panneaux**, ou en YAML :
 
@@ -200,7 +200,7 @@ show_values: true     # watts affichés sur chaque panneau
 
 Chaque cellule affiche la puissance du panneau et prend une couleur selon sa production, sur la même échelle que la carte « couleurs » mais rapportée à `peak_power`. Un panneau sans donnée s'affiche « indisponible ». Un clic sur une cellule ouvre l'historique du panneau ; un clic sur la puissance ou sur un chiffre de la plaque ouvre l'historique correspondant.
 
-Les panneaux sont rangés en grille, dans l'ordre des micro-onduleurs puis de leurs entrées PV : le plan du toit, lui, n'est pas repris par cette carte.
+Les panneaux sont placés comme sur le toit, toutes toitures sur un même plan, forme en L comprise. Sans position (agencement non renseigné chez Solenso), ils sont rangés en grille, dans l'ordre des micro-onduleurs puis de leurs entrées PV.
 
 ## Tableau Énergie
 

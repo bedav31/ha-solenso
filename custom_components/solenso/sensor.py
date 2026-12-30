@@ -586,6 +586,16 @@ class PortSensor(_MicroEntity):
             self._attr_translation_placeholders = {"port": str(port)}
 
     @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        # Position du panneau sur le plan (page Agencement), lue par la carte.
+        if self.entity_description.key != "pv_power":
+            return None
+        position = self.coordinator.layout.get(self._sid, {}).get(self._micro_id, {}).get(self._port)
+        if position is None:
+            return {"layout_row": None, "layout_column": None, "layout_array": 0}
+        return {f"layout_{key}": value for key, value in position.items()}
+
+    @property
     def native_value(self) -> Any:
         state = self._state
         if state is None:

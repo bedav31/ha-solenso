@@ -4,7 +4,7 @@
  * micro-onduleur (ou la puissance du micro-onduleur s'il n'a qu'une entrée PV).
  * Livrée avec l'intégration Solenso (aucune ressource à ajouter à la main).
  */
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.3.0";
 const DOMAIN = "solenso";
 
 const I18N = {
@@ -95,15 +95,31 @@ const num = (hass, entityId) => {
 
 // Un panneau par entrée PV, dans l'ordre des micro-onduleurs puis des ports.
 // Un micro-onduleur sans entrée PV détaillée compte pour un panneau : sa puissance.
+// La position de chaque entrée vient de son capteur « Puissance panneau N », à défaut de
+// l'attribut « panels » du capteur de puissance de l'onduleur (onduleur à une seule entrée).
 function panelsOf(hass, station) {
   const panels = [];
   station.micros.forEach((m, mi) => {
+    const attrs = hass.states[m.entities.power]?.attributes || {};
+    const layout = new Map((Array.isArray(attrs.panels) ? attrs.panels : []).map((p) => [p.port, p]));
+    const at = (port) => layout.get(port) || {};
+    const add = (port, entity) => {
+      const own = hass.states[entity]?.attributes || {};
+      const pos = Number.isInteger(own.layout_row) ? own : at(port);
+      panels.push({
+        micro: mi,
+        port,
+        entity,
+        power: num(hass, entity),
+        row: Number.isInteger(pos.layout_row) ? pos.layout_row : null,
+        column: Number.isInteger(pos.layout_column) ? pos.layout_column : null,
+        array: pos.layout_array ?? 0,
+      });
+    };
     if (m.ports.length) {
-      for (const p of m.ports) {
-        panels.push({ micro: mi, port: p.port, entity: p.entity_id, power: num(hass, p.entity_id), row: null, column: null, array: 0 });
-      }
+      for (const p of m.ports) add(p.port, p.entity_id);
     } else if (m.entities.power) {
-      panels.push({ micro: mi, port: 1, entity: m.entities.power, power: num(hass, m.entities.power), row: null, column: null, array: 0 });
+      add(1, m.entities.power);
     }
   });
   return panels;
@@ -254,13 +270,32 @@ class SolensoPanelsCard extends HTMLElement {
     return Math.max(1, Math.min(cols, n));
   }
 
-  // Grille automatique, dans l'ordre des micro-onduleurs puis de leurs entrées PV.
+  // Position réelle du toit : toutes les toitures sur un même plan (coordonnées communes à la
+  // centrale, recalées sur le coin haut-gauche de l'ensemble, pour garder la forme en L).
+  // Sans position, ou si « columns » est imposé : grille dans l'ordre des micro-onduleurs.
   _placement(panels) {
     if (!panels) return { slots: [{ i: 0, r: 0, c: 0, sep: 0 }], rows: 1, cols: 1, seps: 0 };
     const n = panels.length;
-    const per = this._autoCols(n);
-    const slots = panels.map((_, i) => ({ i, r: Math.floor(i / per), c: i % per, sep: 0 }));
-    return { slots, rows: Math.ceil(n / per), cols: Math.min(per, n), seps: 0 };
+    const slots = [];
+    let rows = 0, cols = 0;
+    const placed = panels.map((p, i) => ({ i, p })).filter(({ p }) => p.row !== null);
+    const useLayout = !this._config.columns && placed.length > 0;
+    if (useLayout) {
+      const r0 = Math.min(...placed.map(({ p }) => p.row));
+      const c0 = Math.min(...placed.map(({ p }) => p.column));
+      for (const { i, p } of placed) slots.push({ i, r: p.row - r0, c: p.column - c0, sep: 0 });
+      rows = Math.max(...slots.map((s) => s.r)) + 1;
+      cols = Math.max(...slots.map((s) => s.c)) + 1;
+    }
+    // Panneaux sans position (ou tous, si « columns » est imposé) : à la suite, ligne par ligne.
+    const rest = panels.map((_, i) => i).filter((i) => !useLayout || panels[i].row === null);
+    if (rest.length) {
+      const per = useLayout ? Math.max(cols, 1) : this._autoCols(n);
+      rest.forEach((i, k) => slots.push({ i, r: rows + Math.floor(k / per), c: k % per, sep: 0 }));
+      rows += Math.ceil(rest.length / per);
+      cols = Math.max(cols, Math.min(per, rest.length));
+    }
+    return { slots, rows, cols, seps: 0 };
   }
 
   _build(station, tr, placement, panels) {
@@ -357,7 +392,7 @@ class SolensoPanelsCard extends HTMLElement {
     const sig = [
       station.device.id,
       station.micros.map((m) => m.device.id + m.name).join(","),
-      panels.map((p, i) => `${i}:${p.micro}.${p.port}:${p.entity}`).join(","),
+      panels.map((p, i) => `${i}:${p.micro}.${p.port}:${p.entity}:${p.row}:${p.column}:${p.array}`).join(","),
       JSON.stringify(this._config),
       tr === I18N.fr,
     ].join("|");

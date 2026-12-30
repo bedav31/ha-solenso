@@ -297,6 +297,9 @@ async def test_multi_port_micro_one_panel_per_pv_input(hass: HomeAssistant, aioc
     assert float(hass.states.get("sensor.micro_onduleur_112100000201_power").state) == 276.5
     # Les panneaux de la carte : un par entrée, avec puissance et position propres.
     attrs = hass.states.get("sensor.micro_onduleur_112100000201_power").attributes
+    for port, column in ((1, 0), (2, 1)):
+        state = hass.states.get(f"sensor.micro_onduleur_112100000201_pv_{port}_power")
+        assert state.attributes["layout_row"] == 0 and state.attributes["layout_column"] == column
     assert attrs["panel_count"] == 2
     assert attrs["panels"] == [
         {"port": 1, "power": 128.0, "layout_row": 0, "layout_column": 0, "layout_array": 77},
